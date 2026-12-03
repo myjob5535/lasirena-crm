@@ -1523,8 +1523,8 @@
       a.click();
     }
 
-    // Live Google Sheets JSON Sync (pre-wired to LA SIRENA GROUP Google Sheet Data tab!)
-    window.LIVE_API_URL = "https://script.google.com/macros/s/AKfycbxp1BO9yTTEPQNTdKM18FQAoEBHvbXmbGYYLw7SDNCZrQldNaqVmCTXcqUNPxgP6nv1xA/exec";
+    // Live Google Sheets JSON Sync (pre-wired to Kamalkhaled421 Google Sheet Data tab!)
+    window.LIVE_API_URL = "https://script.google.com/macros/s/AKfycby37lju5BkK3iegYKi9MYW0v0hmCsLsWnA0PZOHdMucAiVvDGEI-r3IrqZO2hHX5_yF/exec";
     const LIVE_STORAGE_KEY = "lasirena_live_api_url";
     function getLiveApiUrl() {
       const p = new URLSearchParams(window.location.search).get("api");
@@ -1552,13 +1552,18 @@
         const res = await fetch(url + sep + qs, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const fresh = await res.json();
-        if (fresh && fresh.dicts && fresh.rows) {
+        if (fresh && fresh.dicts && fresh.rows && fresh.rows.length > 0) {
           saveCubeCache(fresh);
           initApp(fresh);
           if (btn) {
             btn.textContent = "✅ Live Synced";
             setTimeout(() => { btn.textContent = "🔄 Live Sync"; }, 2500);
           }
+        } else if (!silent) {
+          if (btn) btn.textContent = "🔄 Live Sync";
+          alert("Connected to Google Sheet, but the 'Data' tab currently has 0 rows.");
+        } else if (btn) {
+          btn.textContent = "🔄 Live Sync";
         }
       } catch (err) {
         if (btn) btn.textContent = "🔄 Live Sync";
@@ -1567,7 +1572,7 @@
     }
 
     // Boot: Instant localStorage cache (<0.1s!) + background live refresh from Google Sheets!
-    const CUBE_CACHE_KEY = "lasirena_crm_cube_v1";
+    const CUBE_CACHE_KEY = "lasirena_crm_cube_v2";
     function saveCubeCache(d) {
       try { localStorage.setItem(CUBE_CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     }
